@@ -1,6 +1,6 @@
 {
   "name": "@jfalava/router",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A Cloudflare Worker that routes one hostname to many Workers, with country and crawler blocklists.",
   "license": "MIT",
   "repository": {
