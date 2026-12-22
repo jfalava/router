@@ -144,7 +144,7 @@ export type RouterConfigFor<Services extends object> = Omit<RouterConfig, "route
  */
 export function defineRouter<Services extends object>(
   services: Services,
-  config: RouterConfigFor<Services>,
+  config: NoInfer<RouterConfigFor<Services>>,
 ): RouterConfig {
   const parsed = parseRouterConfig(config);
   const missing = parsed.routes.flatMap((route) =>

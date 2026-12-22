@@ -82,6 +82,8 @@ describe("forwarding", () => {
     ["/api/lockfiles/mac/nix", "API", "/lockfiles/mac/nix"],
     ["/device?code=A", "API", "/v1/device?code=A"],
     ["/device/", "API", "/v1/device"],
+    // A pattern sees the path without its trailing slash; the upstream still gets it.
+    ["/2024/", "SITE", "/2024/"],
     // What follows the mount is forwarded as it was sent, encoding included.
     ["/api/a%2Fb%20c", "API", "/a%2Fb%20c"],
   ])("sends %s to %s as %s", async (path, name, forwarded) => {
@@ -208,6 +210,14 @@ describe("defineRouter", () => {
     ],
   ])("refuses %s", (_name, route) => {
     expect(define(route)).toThrow("Invalid router config");
+  });
+
+  it("takes a table typed apart from its services", () => {
+    // What a deploy tool passes is a description of a Worker, without a `fetch`.
+    const table: RouterConfigFor<Record<"API", Upstream>> = {
+      routes: [{ path: "/api", binding: "API" }],
+    };
+    expect(defineRouter({ API: { name: "api" } }, table)).toEqual(table);
   });
 
   it("refuses two routes at one mount, and names the field that is wrong", () => {

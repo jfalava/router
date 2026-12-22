@@ -69,7 +69,7 @@ Every route takes `exact: true`, which covers the mount alone, with or without a
 | `optional`            | Answers 404 instead of 502 when the binding is absent, as in a stage that does not have it.  |
 | `probeCheck`          | `false` turns the scanner check off for this route.                                          |
 
-The allowed paths are relative to the mount, and a path needs to match only one entry of either list.
+The allowed paths are relative to the mount, and a path needs to match only one entry of either list. A trailing slash is ignored when matching, even by a pattern that ends in `$`: `^/install\.sh$` also accepts `/install.sh/`, which is forwarded with its slash.
 
 ### Redirect
 
