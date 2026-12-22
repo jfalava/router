@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-
+      - run: bun install --frozen-lockfile
+      - name: Tag matches the package version
+        run: test "${GITHUB_REF_NAME#v}" = "$(jq -r .version package.json)"
+      - run: bun run check
+
+  # Trusted publishing: npm exchanges this job's OIDC token for a one-off publish token, so no npm
+  # token is stored, and it attaches a provenance attestation on its own. The npmjs.com trusted
+  # publisher names this file, release.yml, and must allow `npm publish`.
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          # Never cache in a job that holds a publish credential.
+          package-manager-cache: false
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@11.15.0
+      # The first version is published by hand (npm attaches a trusted publisher only to an existing
+      # package), so its tag finds that version on npm and skips.
+      - name: Skip a version already on npm
+        id: published
+        run: |
+          if npm view "$(jq -r .name package.json)@$(jq -r .version package.json)" version > /dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      # `dist` is not in git, so the tarball is built here from the tag that `check` passed.
+      - if: steps.published.outputs.skip != 'true'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - if: steps.published.outputs.skip != 'true'
+        run: bun install --frozen-lockfile
+      - if: steps.published.outputs.skip != 'true'
+        run: bun run build
+      # `prepare` would patch the dev toolchain a second time.
+      - if: steps.published.outputs.skip != 'true'
+        run: npm publish --provenance --access public --ignore-scripts

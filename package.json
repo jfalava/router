@@ -1,0 +1,58 @@
+{
+  "name": "@jfalava/router",
+  "version": "0.1.0",
+  "description": "A Cloudflare Worker that routes one hostname to many Workers, with country and crawler blocklists.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jfalava/router.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./worker": {
+      "types": "./dist/worker.d.ts",
+      "default": "./dist/worker.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsrs --ignoreConfig --declaration --outDir dist --rootDir src --target ES2024 --lib ESNext --module preserve --moduleResolution bundler --moduleDetection force --rewriteRelativeImportExtensions --verbatimModuleSyntax --isolatedModules --strict --exactOptionalPropertyTypes --noUncheckedIndexedAccess --skipLibCheck --types bun-types src/*.ts",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test && bun run standard:check",
+    "fix": "bun run lint:fix && bun run format",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check",
+    "lint:fix": "oxlint --type-aware --type-check --fix",
+    "prepare": "effect-tsgo patch --no-typescript --tsrs --oxlint",
+    "standard:check": "ts-standard",
+    "test": "bun run build && vitest run",
+    "typecheck": "effect-tsgo tsrs --noEmit"
+  },
+  "dependencies": {
+    "valibot": "1.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "0.3.0",
+    "@effect/tsgo": "0.79.0",
+    "@jfalava/ts-standard": "0.7.0",
+    "@oxlint/plugins": "1.98.0",
+    "bun-types": "1.5.0",
+    "miniflare": "5.20261217.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "tsrs": "7.1.0",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "bun@1.5.0"
+}
