@@ -10,7 +10,7 @@
       "devDependencies": {
         "@cloudflare/oxlint-config": "0.3.0",
         "@effect/tsgo": "0.79.0",
-        "@jfalava/ts-standard": "0.7.1",
+        "@jfalava/ts-standard": "0.8.0",
         "@oxlint/plugins": "1.98.0",
         "bun-types": "1.5.0",
         "miniflare": "5.20261217.0",
@@ -110,7 +110,7 @@
 
     "@img/sharp-win32-x64": ["@img/sharp-win32-x64@0.35.5", "", { "os": "win32", "cpu": "x64" }, "sha512-x76eH0vEiHlcMQu8Y8IenntaACtddpT6W0wmXtWrnKcnKI7ME5DdgqhAD6SEWOEl1v2zDvkZDhFA9KnURwpfqg=="],
 
-    "@jfalava/ts-standard": ["@jfalava/ts-standard@0.7.1", "", { "peerDependencies": { "@oxlint/plugins": "^1.95.0" }, "bin": { "ts-standard": "src/cli.ts" } }, "sha512-j4gCN3hiu27Q/kAKV914i9lsr9CuVgAhutmWetEOUiG0rdyxBNGxjseexu7lDOT2br9reGXiZQhLn24VRsAQ9A=="],
+    "@jfalava/ts-standard": ["@jfalava/ts-standard@0.8.0", "", { "peerDependencies": { "@oxlint/plugins": "^1.95.0" }, "bin": { "ts-standard": "src/cli.ts" } }, "sha512-ZCxkPFTxrRaCC+vn/60gjPDYQ9HiosSivzV9NrDrfGpdOVlJofu+6MHPBNJVVxvTnE8H2IHBTLVJd29mY8TF5w=="],
 
     "@jridgewell/resolve-uri": ["@jridgewell/resolve-uri@3.1.3", "", {}, "sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g=="],
 
